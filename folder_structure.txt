@@ -4,6 +4,7 @@ web/
 ├── package.json
 ├── public/
 │   ├── auth/
+│   │   ├── login.html
 │   │   └── signup.html
 │   ├── css/
 │   │   ├── index.css

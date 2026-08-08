@@ -13,8 +13,37 @@
 
     <script>
         const profileCard = document.querySelector('.profile-card');
+        const params = new URLSearchParams(window.location.search);
+        const userId = params.get('id');
 
+        async function fetchUserProfile() {
+            try {
+                const response = await fetch(`/api/profile/${userId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch user profile');
+                }
+                const userData = await response.json();
+                displayUserProfile(userData);
+            } catch (error) {
+                console.error(error);
+                profileCard.innerHTML = '<p>Error loading profile.</p>';
+            }
         
+        function displayUserProfile(user) {
+        profileCard.innerHTML = `
+            <p><strong>Name:</strong> ${user.first_name} ${user.middle_name ? user.middle_name + ' ' : ''}${user.last_name}</p>
+            <p><strong>Email:</strong> ${user.email}</p>
+            <p><strong>Birthday:</strong> ${user.birthday}</p>
+            <p><strong>Gender:</strong> ${user.gender}</p>
+            <p><strong>Address:</strong> ${user.address}</p>
+            <p><strong>Member since:</strong> ${new Date(user.created_at).toLocaleDateString()}</p>
+        `;
+        }
+        }
+
+
+        fetchUserProfile();
+
     </script>
 </body>
 </html>
