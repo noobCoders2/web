@@ -1,0 +1,34 @@
+web/
+├── node_modules/
+├── package-lock.json
+├── package.json
+├── public/
+│   ├── auth/
+│   │   └── signup.html
+│   ├── css/
+│   │   ├── index.css
+│   │   └── auth/
+│   │       └── authSignUp.css
+│   ├── index.html
+│   ├── js/
+│   │   ├── index.js
+│   │   └── authJs/
+│   │       └── authSignUp.js
+│   ├── post.html
+│   ├── update.html
+│   └── uploads/
+├── server.js
+└── src/
+    ├── config/
+    │   └── db.js
+    ├── controller/
+    │   ├── Auth.controller.js
+    │   └── User.controller.js
+    ├── middleware/
+    │   └── upload.js
+    ├── models/
+    │   ├── Auth.model.js
+    │   └── User.model.js
+    └── routes/
+        ├── Auth.routes.js
+        └── User.routes.js

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post</title>
+</head>
+<body>
+    <button><a href="index.html">go to create page</a></button>
+    <h1>Display all Posts</h1>
+    <div id="post"></div>
+
+    <script>
+
+        const postDiv = document.getElementById('post');
+
+        async function fetchPosts() {
+            const res = await fetch('/api/posts');
+            const data = await res.json();
+
+            data.forEach(post => {
+                
+                const postElement = document.createElement('div');
+                if(!post){
+                    return postElement.innerHTML = `sorry nothing fecth`
+                };
+                postElement.innerHTML = `
+                    <h2>${post.title}</h2>
+                    <p>${post.description}</p>
+                    <img src="${post.image}" alt="${post.title}" width="200"/>
+                    <br/>
+                    <button onclick="deletePost(${post.id})">Delete</button>
+                    <br/>
+                    <button onclick="window.location.href='update.html?id=${post.id}'">Edit</button>
+                `;
+                postDiv.appendChild(postElement);
+            });
+        }
+
+        async function deletePost(postId) {
+            const res = await fetch(`/api/posts/${postId}`, {
+                method: 'DELETE'
+            });
+
+            const data = await res.json();
+            alert(data.message);
+            postDiv.innerHTML = ''; // Clear the posts
+            fetchPosts(); // Fetch the updated list of posts
+        }
+
+        fetchPosts();
+    </script>
+</body>
+</html>

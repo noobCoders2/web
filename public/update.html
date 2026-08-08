@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Post</title>
+</head>
+<body>
+    <h1>Update Post</h1>
+    <form id="editForm" enctype="multipart/form-data">
+        <label>
+            Title
+            <input type="text" id="title" name="title" placeholder="Post Title" required />
+        </label>
+        <br />
+        <label>
+            Description
+            <br />
+            <textarea id="description" name="description" placeholder="Description" required></textarea>
+        </label>
+        <br />
+        <div id="currentImageContainer"></div>
+        <label>
+            Replace image
+            <input type="file" id="image" name="image" accept="image/*" />
+        </label>
+        <br />
+        <button type="submit">Save</button>
+    </form>
+       
+    <script>
+        const editForm = document.getElementById('editForm');
+        const titleInput = document.getElementById('title');
+        const descriptionInput = document.getElementById('description');
+        const currentImageContainer = document.getElementById('currentImageContainer');
+
+        function getPostId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        async function fetchPost() {
+            const postId = getPostId();
+            if (!postId) {
+                alert('Missing post id');
+                return;
+            }
+
+            const res = await fetch(`/api/posts/${postId}`);
+            if (!res.ok) {
+                const error = await res.json();
+                alert(error.message || 'Could not load post');
+                return;
+            }
+
+            const post = await res.json();
+            titleInput.value = post.title || '';
+            descriptionInput.value = post.description || '';
+
+            if (post.image) {
+                // Preserve the current image path in a hidden field.
+                // If the user does not upload a replacement image, the server
+                // will use this existing value instead of clearing the image.
+                currentImageContainer.innerHTML = `
+                    <p>Current image:</p>
+                    <img src="${post.image}" alt="${post.title}" width="200" />
+                    <input type="hidden" name="currentImage" value="${post.image}" />
+                `;
+            }
+        }
+
+        editForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const postId = getPostId();
+            if (!postId) {
+                alert('Missing post id');
+                return;
+            }
+
+            // Build the form payload including the hidden currentImage field.
+            // If the user does not choose a new image, currentImage stays in the form
+            // and the server will retain the existing image path.
+            const formData = new FormData(editForm);
+            formData.set('title', titleInput.value.trim());
+            formData.set('description', descriptionInput.value.trim());
+
+            const res = await fetch(`/api/posts/${postId}`, {
+                method: 'PUT',
+                body: formData
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || data.message || 'Update failed');
+                return;
+            }
+
+            alert(data.message);
+            window.location.href = 'post.html';
+        });
+
+        fetchPost();
+    </script>
+</body>
+</html>

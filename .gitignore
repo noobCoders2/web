@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains secrets - DB password, API keys, etc.)
+.env
+
+# Uploaded files (usually shouldn't be in version control)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
