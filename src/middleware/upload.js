@@ -7,7 +7,16 @@ const __dirname = path.dirname(__filename);
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, path.resolve(__dirname, '../../public/uploads'));
+    let folder = '';
+
+    if (file.fieldname === 'avatar') {
+      folder = 'avatars';
+    } else if (file.fieldname === 'image') {
+      folder = 'posts';
+    } else {
+      folder = ''; // unknown upload type — falls back to base uploads/ folder
+    }
+    cb(null, path.resolve(__dirname, `../../public/uploads/${folder}`));
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editing Post</title>
+    <link rel="stylesheet" href="../css/auth/profile.css">
+</head>
+<body>
+    <div class="panel">
+        <h2>Edit Post</h2>
+        <form id="editPostForm">
+            <input type="text" name="title" placeholder="Post Title" required />
+            <textarea name="description" placeholder="Description"></textarea>
+            <div id="currentImageContainer"></div>
+            <input type="file" name="image" accept="image/*" />
+            <button type="submit">Update</button>
+        </form>
+    </div>
+
+    <script>
+        const titleInput = document.querySelector('input[name="title"]');
+        const descriptionInput = document.querySelector('textarea[name="description"]');
+        const currentImagePreview = document.querySelector('#currentImageContainer');
+        const form = document.getElementById('editPostForm');
+
+        function getPostId(){
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        const postId = getPostId();
+        let postUserId = null;
+
+        async function fetchPost() {
+            if (!postId) {
+                alert('Missing post id');
+                return;
+            }
+
+            const res = await fetch(`/api/posts/${postId}`);
+            if (!res.ok) {
+                const error = await res.json();
+                alert(error.message || 'Could not load post');
+                return;
+            }
+
+            const post = await res.json();
+
+            // remember which user owns this post so we can redirect back
+            // to their profile after updating
+            postUserId = post.user_id || post.userId || post.userId;
+
+            titleInput.value = post.title || '';
+            descriptionInput.value = post.description || '';
+
+            if (post.image) {
+                currentImagePreview.innerHTML = `
+                    <p>Current image:</p>
+                    <img src="${post.image}" alt="${post.title}" width="200" />
+                    <input type="hidden" name="currentImage" value="${post.image}" />
+                `;
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+
+            try {
+                const res = await fetch(`/api/posts/${postId}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+
+                const result = await res.json();
+
+                if (!res.ok) {
+                    alert(result.message || 'Update failed');
+                    return;
+                }
+
+                alert(result.message);
+                // Redirect back to the owner's profile page with id
+                if (postUserId) {
+                    window.location.href = `../auth/profile.html?id=${postUserId}`;
+                } else {
+                    window.location.href = '../auth/profile.html';
+                }
+
+            } catch (error) {
+                console.error('Update failed:', error);
+                alert('Something went wrong. Please try again.');
+            }
+        });
+
+        fetchPost();
+    </script>
+</body>
+</html>

@@ -1,60 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test</title>
-    
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Postboard</title>
+<link rel="stylesheet" href="./css/index.css">
 </head>
 <body>
-    <button><a href="post.html">go to post page</a></button>
-    <br>
-    <button><a href="./auth/signup.html">Signup</a></button>
-    <h1>CREATE POSTS</h1>
 
-    <form id="form">
-        <input type="text"
-        name="title"
-        placeholder="Post Title"
-        />
+    <header>
+        <div class="brand">
+            <span class="dot"></span>
+            <span class="mono">postboard</span>
+        </div>
+        <nav>
+            <a class="btn" href="auth/login.html">Log in</a>
+            <a class="btn primary" href="auth/signup.html">Sign up</a>
+        </nav>
+    </header>
 
-        <br/>
+    <main>
+        <span class="eyebrow mono">// drafted in express + mysql</span>
+        <h1>Write it down.<br>Ship it <span class="accent">public.</span></h1>
+        <p class="lede">
+            A small board for posts — title, description, one image.
+            No feeds to chase, no algorithm. Just a place to put a thought down
+            and see it saved.
+        </p>
 
-        <textarea name="description"
-        placeholder="description"></textarea>
+        <div class="cta-row">
+            <a class="btn primary" href="#">+ Create a post</a>
+            <a class="btn" href="auth/signup.html">Create account</a>
+        </div>
 
-        <br/>
+        <div class="spec">
+            <div class="spec-item">
+                <span class="num">01</span>
+                <span class="label">Sign up in seconds</span>
+            </div>
+            <div class="spec-item">
+                <span class="num">02</span>
+                <span class="label">Draft a post with an image</span>
+            </div>
+            <div class="spec-item">
+                <span class="num">03</span>
+                <span class="label">It's live on the board</span>
+            </div>
+        </div>
+    </main>
 
-        <input type="file"
-        name="image"/>
-        <p class="validation-msg" style="color: maroon;"></p>
-        <button>Save</button>
-    </form>
+    <footer class="mono">built while learning node &amp; express</footer>
 
-    <script>
-        const form = document.getElementById('form');
-        const validationMsg = document.querySelector('p.validation-msg');
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const fileInput = document.querySelector('input[type="file"][name="image"]');
-            const file =  fileInput.files[0];
-
-            if(file && !file.type.startsWith('image/')) {
-                validationMsg.textContent = 'Please select a valid image file.';
-                return;
-            }
-            const formData = new FormData(form);
-
-            const res = await fetch('/api/posts', {
-                method: 'POST',
-                body: formData
-            });
-
-            const data = await res.json();
-            alert(data.message);
-            console.log(data);
-        });
-    </script>
 </body>
 </html>

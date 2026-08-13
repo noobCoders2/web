@@ -1,15 +1,22 @@
 web/
+├── .git/
+├── .gitignore
 ├── node_modules/
 ├── package-lock.json
 ├── package.json
 ├── public/
 │   ├── auth/
+│   │   ├── editProfile.html
 │   │   ├── login.html
+│   │   ├── profile.html
 │   │   └── signup.html
 │   ├── css/
 │   │   ├── index.css
 │   │   └── auth/
-│   │       └── authSignUp.css
+│   │       ├── login.css
+│   │       ├── profile.css
+│   │       └── signup.css
+│   ├── create.html
 │   ├── index.html
 │   ├── js/
 │   │   ├── index.js

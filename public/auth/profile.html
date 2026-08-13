@@ -1,20 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+<link rel="stylesheet" href="../css/auth/profile.css">
 </head>
 <body>
-    <h1>Profile</h1>
-    <p>This is your profile page.</p>
-    <p>Welcome to your profile!</p>
-    <div class="profile-card"></div>
+
+    <div class="topbar">
+        <a href="../auth/login.html" class="btn">Logout</a>
+    </div>
+
+    <div class="wrap">
+
+        <div>
+            <span class="eyebrow mono">// account</span>
+            <h1>Profile</h1>
+        </div>
+
+        <div class="panel profile-card"></div>
+
+        <div class="panel">
+            <h2>Create a Post</h2>
+            <form id="createPostForm">
+                <input type="text" name="title" placeholder="Post Title" required />
+                <textarea name="description" placeholder="Description"></textarea>
+                <input type="file" name="image" accept="image/*" />
+                <button type="submit">Post</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>My Posts</h2>
+            <div class="my-posts"></div>
+        </div>
+    </div>
 
     <script>
         const profileCard = document.querySelector('.profile-card');
+        const myPosts = document.querySelector('.my-posts');
+        const createPostForm = document.querySelector('#createPostForm');
         const params = new URLSearchParams(window.location.search);
         const userId = params.get('id');
+
+        let currentUser = null; // remembers the logged-in user's info for use in post headers
 
         async function fetchUserProfile() {
             try {
@@ -26,24 +56,160 @@
                 displayUserProfile(userData);
             } catch (error) {
                 console.error(error);
-                profileCard.innerHTML = '<p>Error loading profile.</p>';
+                profileCard.innerHTML = '<p class="empty-state">Error loading profile.</p>';
             }
-        
-        function displayUserProfile(user) {
-        profileCard.innerHTML = `
-            <p><strong>Name:</strong> ${user.first_name} ${user.middle_name ? user.middle_name + ' ' : ''}${user.last_name}</p>
-            <p><strong>Email:</strong> ${user.email}</p>
-            <p><strong>Birthday:</strong> ${user.birthday}</p>
-            <p><strong>Gender:</strong> ${user.gender}</p>
-            <p><strong>Address:</strong> ${user.address}</p>
-            <p><strong>Member since:</strong> ${new Date(user.created_at).toLocaleDateString()}</p>
-        `;
-        }
         }
 
+        function displayUserProfile(user) {
+            currentUser = user; // save for reuse in post cards
+
+            profileCard.innerHTML = `
+                <div class="avatar-wrap">
+                    <img src="${user.avatar || '../uploads/profile.jpg'}" alt="${user.first_name}" onerror="this.style.visibility='hidden'" />
+                </div>
+                <div class="profile-main">
+                    <div class="name">${user.first_name} ${user.middle_name ? user.middle_name + ' ' : ''}${user.last_name}</div>
+                    <div class="email">${user.email}</div>
+                    <div class="stats">
+                        <div>
+                            <div class="stat-num" id="postCount">0</div>
+                            <div class="stat-label mono">Posts</div>
+                        </div>
+                        <div>
+                            <div class="stat-num">${user.gender ? user.gender.replace('_', ' ') : '-'}</div>
+                            <div class="stat-label mono">Gender</div>
+                        </div>
+                        <div>
+                            <div class="stat-num">${new Date(user.created_at).getFullYear()}</div>
+                            <div class="stat-label mono">Joined</div>
+                        </div>
+                    </div>
+                </div>
+                <a href="editProfile.html?id=${user.id}" class="btn accent">Edit</a>
+            `;
+
+            renderInfoGrid(user);
+        }
+
+        function formatBirthday(dateString){
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString(undefined, options);
+        }
+
+        function renderInfoGrid(user) {
+            let infoGrid = document.querySelector('.info-grid');
+            if (!infoGrid) {
+                infoGrid = document.createElement('div');
+                infoGrid.className = 'panel info-grid';
+                profileCard.insertAdjacentElement('afterend', infoGrid);
+            }
+            infoGrid.innerHTML = `
+                <div class="field">
+                    <div class="label mono">Birthday</div>
+                    <div class="value">${formatBirthday(user.birthday)}</div>
+                </div>
+                <div class="field">
+                    <div class="label mono">Address</div>
+                    <div class="value">${user.address || '-'}</div>
+                </div>
+            `;
+        }
+
+        // ---- Load this user's posts ----
+        async function fetchUserPosts() {
+            try {
+                const response = await fetch(`/api/posts/user/${userId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch posts');
+                }
+                const posts = await response.json();
+                displayUserPosts(posts);
+            } catch (error) {
+                console.error(error);
+                myPosts.innerHTML = '<p class="empty-state">Error loading posts.</p>';
+            }
+        }
+
+        function displayUserPosts(posts) {
+            const countEl = document.getElementById('postCount');
+            if (countEl) countEl.textContent = posts.length;
+
+            if (posts.length === 0) {
+                myPosts.innerHTML = '<p class="empty-state">Wala ngani post!.... Roses are red... Violet are blue. wala langg trip ko lang.</p>';
+                return;
+            }
+
+            myPosts.innerHTML = posts.map(post => `
+                <div class="post">
+                    <div class="post-header">
+                        <img src="${currentUser?.avatar || '../uploads/profile.jpg'}" alt="${currentUser?.first_name || ''}" />
+                        <div class="who">
+                            <div class="name">${currentUser?.first_name || ''} ${currentUser?.last_name || ''}</div>
+                            <div class="date mono">${new Date(post.created_at || Date.now()).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    <div class="body">
+                        <h3>${post.title}</h3>
+                        <p>${post.description || ''}</p>
+                    </div>
+                    ${post.image ? `
+                        <div class="box-thumb">
+                            <img class="thumb" src="${post.image}"/>
+                        </div>
+                    ` : ''}
+                    <div class="btn-action">
+                        <a href='edit-posts.html?id=${post.id}'>Edit</a>
+                        <button onClick="deletePosts(${post.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deletePosts(postId) {
+            const res = await fetch(`/api/posts/user/${postId}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId })
+            });
+            const data = await res.json();
+            alert(data.message);
+            fetchUserPosts();
+        }
+
+        // ---- Handle new post submission ----
+        createPostForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(createPostForm);
+            formData.append('userId', userId); // attach which user is posting
+
+            try {
+                const response = await fetch('/api/posts', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    alert(result.message || 'Failed to create post');
+                    return;
+                }
+
+                alert(result.message);
+                createPostForm.reset();
+                fetchUserPosts(); // refresh the post list without reloading the page
+
+            } catch (error) {
+                console.error('Post creation failed:', error);
+                alert('Something went wrong. Please try again.');
+            }
+        });
 
         fetchUserProfile();
-
+        fetchUserPosts();
     </script>
 </body>
 </html>
